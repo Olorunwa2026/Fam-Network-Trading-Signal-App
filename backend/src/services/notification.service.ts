@@ -9,11 +9,17 @@ let firebaseApp: admin.app.App | null = null;
 let io: SocketServer | null = null;
 
 export function initializeFirebase() {
-  const serviceAccountPath =
-    process.env.FIREBASE_SERVICE_ACCOUNT_PATH || "./firebase-service-account.json";
-
   try {
-    const serviceAccount = require(path.resolve(serviceAccountPath));
+    let serviceAccount: any;
+
+    if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+      serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    } else {
+      const serviceAccountPath =
+        process.env.FIREBASE_SERVICE_ACCOUNT_PATH || "./firebase-service-account.json";
+      serviceAccount = require(path.resolve(serviceAccountPath));
+    }
+
     firebaseApp = admin.initializeApp({
       credential: admin.credential.cert(serviceAccount),
     });
@@ -22,7 +28,6 @@ export function initializeFirebase() {
     console.warn(
       "Firebase service account not found. Push notifications will be logged but not sent."
     );
-    console.warn(`Expected at: ${path.resolve(serviceAccountPath)}`);
   }
 }
 
