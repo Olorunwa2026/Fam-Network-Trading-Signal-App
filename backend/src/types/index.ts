@@ -30,7 +30,8 @@ export interface SignalCreateInput {
   chartImageUrl?: string;
 }
 
-export interface SignalUpdateInput extends Partial<SignalCreateInput> {
+export interface SignalUpdateInput extends Partial<Omit<SignalCreateInput, "chartImageUrl">> {
+  chartImageUrl?: string | null;
   status?: "ACTIVE" | "HIT_TP" | "HIT_SL" | "CANCELLED" | "EXPIRED";
 }
 

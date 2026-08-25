@@ -136,11 +136,11 @@ function generateTokens(userId: string, email: string, role: string) {
   const payload: AuthUser = { id: userId, email, role: role as "ADMIN" | "SUBSCRIBER" };
 
   const accessToken = jwt.sign(payload, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN as string,
+    expiresIn: parseExpiresIn(JWT_EXPIRES_IN) / 1000,
   });
 
   const refreshToken = jwt.sign({ userId }, JWT_REFRESH_SECRET, {
-    expiresIn: JWT_REFRESH_EXPIRES_IN as string,
+    expiresIn: parseExpiresIn(JWT_REFRESH_EXPIRES_IN) / 1000,
   });
 
   return { accessToken, refreshToken };
