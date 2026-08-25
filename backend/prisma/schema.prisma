@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  SUBSCRIBER
+}
+
+enum SignalStatus {
+  ACTIVE
+  HIT_TP
+  HIT_SL
+  CANCELLED
+  EXPIRED
+}
+
+enum SignalDirection {
+  BUY
+  SELL
+  LONG
+  SHORT
+}
+
+enum SignalType {
+  SCALP
+  SWING
+  DAY_TRADE
+}
+
+enum NotificationDeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+}
+
+model User {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  password         String
+  name             String
+  role             UserRole @default(SUBSCRIBER)
+  fcmToken         String?
+  mutedAssets      String[] @default([])
+  emailNotifications Boolean @default(true)
+  pushNotifications  Boolean @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  feedbacks        Feedback[]
+  notificationLogs NotificationLog[]
+
+  @@map("users")
+}
+
+model Signal {
+  id          String          @id @default(uuid())
+  adminId     String
+  asset       String
+  direction   SignalDirection
+  entryPrice  String
+  entryRangeLow  String?
+  entryRangeHigh String?
+  stopLoss    String
+  takeProfits String[]
+  timeframe   String
+  signalType  SignalType
+  analysisNotes String?
+  chartImageUrl String?
+  status      SignalStatus    @default(ACTIVE)
+  publishedAt DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  admin            User              @relation(fields: [adminId], references: [id])
+  feedbacks        Feedback[]
+  notificationLogs NotificationLog[]
+
+  @@index([status])
+  @@index([asset])
+  @@index([publishedAt])
+  @@map("signals")
+}
+
+model Feedback {
+  id         String   @id @default(uuid())
+  signalId   String
+  userId     String
+  comment    String
+  createdAt  DateTime @default(now())
+
+  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([signalId, userId])
+  @@map("feedbacks")
+}
+
+model NotificationLog {
+  id         String                 @id @default(uuid())
+  signalId   String
+  userId     String
+  status     NotificationDeliveryStatus @default(PENDING)
+  error      String?
+  retryCount Int                    @default(0)
+  sentAt     DateTime?
+  createdAt  DateTime               @default(now())
+
+  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([signalId])
+  @@index([userId])
+  @@index([status])
+  @@map("notification_logs")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
