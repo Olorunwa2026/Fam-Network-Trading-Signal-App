@@ -51,6 +51,7 @@ export async function sendSignalNotification(signalId: string) {
       role: "SUBSCRIBER",
       pushNotifications: true,
       NOT: { mutedAssets: { has: signal.asset } },
+    },
   });
 
   if (subscribers.length === 0) {
