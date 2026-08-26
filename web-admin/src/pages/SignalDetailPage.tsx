@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { api } from "../api";
-import { Signal, Feedback } from "../types";
+import { Signal } from "../types";
 import { ArrowLeft, Edit, Trash2, Send, Users, CheckCircle, XCircle, Clock } from "lucide-react";
 
 const STATUS_COLORS: Record<string, string> = {
