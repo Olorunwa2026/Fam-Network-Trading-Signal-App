@@ -1,11 +1,10 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import { createServer } from "http";
 import { Server as SocketServer } from "socket.io";
-import { authenticate } from "./middleware/auth";
 import { initializeFirebase, setSocketIO } from "./services/notification.service";
 import authRoutes from "./routes/auth.routes";
 import signalRoutes from "./routes/signal.routes";
@@ -75,9 +74,14 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error("Unhandled error:", err);
+  if (res.headersSent) return;
   res.status(500).json({ error: "Internal server error" });
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled rejection:", reason);
 });
 
 httpServer.listen(PORT, () => {
